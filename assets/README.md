@@ -17,6 +17,33 @@ Store reusable font files and generated font sources in `fonts/`.
 - Check Flash and internal-RAM impact before adding a font; the ESP32-C3 has no PSRAM.
 - Do not commit fonts whose license does not permit redistribution.
 
+### AI usage display subsets
+
+| File | Content | Use |
+| --- | --- | --- |
+| [`fonts/usage_cjk_14.c`](fonts/usage_cjk_14.c), [`fonts/usage_cjk_20.c`](fonts/usage_cjk_20.c) | 14 px and 20 px, 4 bpp, uncompressed LVGL fonts: printable ASCII plus the characters in [`fonts/usage_cjk_symbols.txt`](fonts/usage_cjk_symbols.txt); missing glyphs fall back to Montserrat 14/20 for `LV_SYMBOL_*` icons | Chinese text of the AI usage display (`main/usage_ui.c`), compiled by `main/CMakeLists.txt` |
+
+- Source: Source Han Sans SC Normal, as shipped in LVGL 9.5.0 at
+  `managed_components/lvgl__lvgl/scripts/built_in_font/SourceHanSansSC-Normal.otf`
+  (SHA-256 `1ee89e1669362dee13851129c0a8a791a87521eb4148e5efbf5d26596738e25b`).
+- License: SIL Open Font License 1.1, Copyright Adobe, with Reserved Font Name
+  "Source"; the full text is in [`fonts/LICENSE-SourceHanSansSC.txt`](fonts/LICENSE-SourceHanSansSC.txt).
+  The subsets are a Modified Version, so they use the names `usage_cjk_*` and never
+  the reserved name.
+- Converter: [`lv_font_conv`](https://github.com/lvgl/lv_font_conv) 1.5.3 (MIT). Each
+  generated file records its exact options in its header.
+- Inventory: every non-ASCII character inside C string literals of `main/usage_ui.c` and
+  `main/usage_proto.c`. After changing any of those strings, run the following from the
+  repository root (LVGL must already be fetched by an ESP-IDF build):
+
+  ```bash
+  python3 tools/gen_usage_fonts.py --converter /path/to/lv_font_conv
+  ```
+
+  `tests/test_usage_fonts.py`, part of `./tools/validate.sh --static`, fails when the
+  inventory is stale or a required code point is missing, and includes a deliberately
+  absent code point so the check cannot pass vacuously.
+
 ## Images
 
 Store reusable source images and generated display assets in `images/`.

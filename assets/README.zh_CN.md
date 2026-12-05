@@ -15,6 +15,30 @@
 - 添加字库前评估 Flash 与内部 RAM 影响；ESP32-C3 无 PSRAM。
 - 不提交许可不允许分发的字库。
 
+### AI 用量看板字库子集
+
+| 文件 | 内容 | 用途 |
+| --- | --- | --- |
+| [`fonts/usage_cjk_14.c`](fonts/usage_cjk_14.c)、[`fonts/usage_cjk_20.c`](fonts/usage_cjk_20.c) | 14 px 与 20 px、4 bpp、未压缩的 LVGL 字库:可打印 ASCII 加 [`fonts/usage_cjk_symbols.txt`](fonts/usage_cjk_symbols.txt) 中的字符;缺字回退到 Montserrat 14/20,用于显示 `LV_SYMBOL_*` 图标 | AI 用量看板(`main/usage_ui.c`)的中文文字,由 `main/CMakeLists.txt` 编译 |
+
+- 来源:LVGL 9.5.0 自带的思源黑体 SC Normal,路径
+  `managed_components/lvgl__lvgl/scripts/built_in_font/SourceHanSansSC-Normal.otf`
+  (SHA-256 `1ee89e1669362dee13851129c0a8a791a87521eb4148e5efbf5d26596738e25b`)。
+- 许可:SIL Open Font License 1.1,版权归 Adobe,保留字体名称“Source”;全文见
+  [`fonts/LICENSE-SourceHanSansSC.txt`](fonts/LICENSE-SourceHanSansSC.txt)。子集属于修改版本,
+  因此命名为 `usage_cjk_*`,不使用保留名称。
+- 转换器:[`lv_font_conv`](https://github.com/lvgl/lv_font_conv) 1.5.3(MIT)。每个生成文件的
+  文件头都记录了完整参数。
+- 字符清单:`main/usage_ui.c` 与 `main/usage_proto.c` 中 C 字符串字面量里的全部非 ASCII 字符。
+  修改这些字符串后,在仓库根目录运行(需先用 ESP-IDF 构建一次以拉取 LVGL):
+
+  ```bash
+  python3 tools/gen_usage_fonts.py --converter /path/to/lv_font_conv
+  ```
+
+  `./tools/validate.sh --static` 中的 `tests/test_usage_fonts.py` 会在清单过期或缺少任何码位时
+  失败,并包含一个刻意缺失的码位,确保检查不会无条件通过。
+
 ## 图片（images）
 
 可复用的源图与生成的显示资产放在 `images/`。
